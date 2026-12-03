@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hulisani's Belated Birthday Celebration</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+  body{background:#fff5f8;min-height:100vh;color:#333}
+  /* PASSWORD SCREEN */
+  #lockScreen{position:fixed;inset:0;background:linear-gradient(135deg,#ff4081,#7b1fa2);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .lock-box{background:white;padding:35px 25px;border-radius:20px;text-align:center;width:100%;max-width:380px;box-shadow:0 15px 40px rgba(0,0,0,.3)}
+  .lock-box h1{font-size:28px;color:#d81b60;margin-bottom:5px}
+  .lock-box p{color:#777;margin-bottom:20px}
+  .lock-box input{width:100%;padding:14px;border:2px solid #eee;border-radius:12px;font-size:18px;text-align:center;letter-spacing:5px;outline:none;margin-bottom:12px}
+  .lock-box input:focus{border-color:#ff4081}
+  .lock-box button{width:100%;padding:14px;background:#ff4081;color:white;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+  #lockError{color:red;font-size:14px;margin-top:10px;display:none}
+  /* MAIN */
+  .hidden{display:none!important}
+  header{background:linear-gradient(135deg,#ff4081,#ff8a65);color:white;padding:30px 20px;text-align:center;border-radius:0 0 30px 30px}
+  header h1{font-size:26px}
+  header p{opacity:.9;margin-top:6px}
+  .container{max-width:600px;margin:0 auto;padding:20px}
+  .card{background:white;padding:20px;border-radius:18px;box-shadow:0 5px 20px rgba(0,0,0,.07);margin-bottom:18px}
+  .card h2{font-size:20px;margin-bottom:4px}
+  .card small{color:#888}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+  .opt{border:2px solid #eee;padding:18px 10px;border-radius:14px;text-align:center;cursor:pointer;font-weight:bold;background:#fafafa}
+  .opt span{display:block;font-size:28px;margin-bottom:5px}
+  .opt.selected{border-color:#ff4081;background:#fff0f5;color:#d81b60;transform:scale(1.02)}
+  .opt small{font-weight:normal;color:#888}
+  label{display:block;font-weight:600;margin:14px 0 6px}
+  input[type="text"], textarea{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;font-size:15px;outline:none}
+  input[type="text"]:focus{border-color:#ff4081}
+  textarea{resize:vertical;min-height:60px}
+  .btn{width:100%;padding:15px;border:none;border-radius:14px;font-size:17px;font-weight:bold;cursor:pointer;margin-top:12px}
+  .btn-pink{background:#ff4081;color:white}
+  .btn-dark{background:#222;color:white}
+  .btn-outline{background:white;color:#ff4081;border:2px solid #ff4081}
+  .btn-green{background:#25D366;color:white}
+  /* ORDER CARD */
+  #orderCard{border:2px dashed #ff4081;background:#fffafa}
+  .order-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0}
+  .order-row b{color:#555}
+  .order-row span{text-align:right;font-weight:600}
+  .screenshot-box{background:#fff3cd;border-radius:12px;padding:12px;text-align:center;margin-top:15px;font-size:14px;line-height:1.5}
+  .badge{display:inline-block;background:#ff4081;color:white;padding:4px 12px;border-radius:20px;font-size:12px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <div style="font-size:50px">🎂🔒</div>
+    <h1>Hulisani's Birthday</h1>
+    <p>Enter password to continue</p>
+    <input type="password" id="passwordInput" placeholder="•••••" maxlength="5">
+    <button onclick="checkPassword()">Unlock Celebration 🎉</button>
+    <p id="lockError">Wrong password. Try again!</p>
+    <p style="font-size:12px;margin-top:15px;color:#aaa">Hint: 12345</p>
+  </div>
+</div>
+
+<!-- MAIN WEBSITE -->
+<div id="mainSite" class="hidden">
+  <header>
+    <div style="font-size:40px">🎉🎂🥳</div>
+    <h1>Hulisani's Belated Birthday Celebration</h1>
+    <p>Choose your area, restaurant, meal & drink!</p>
+     <img src="WhatsApp Image.jpg.jpeg" alt="My Image" style="width: 365px; height: 400px; border-radius: 60%; margin-bottom: 20px;">
+  </header>
+
+  <div class="container">
+
+    <!-- STEP 1: AREA -->
+    <div class="card">
+      <h2>1. Choose Area 📍</h2>
+      <small>Where do you want to celebrate?</small>
+      <div class="grid">
+        <div class="opt" id="area-Thohoyandou" onclick="selectArea('Thohoyandou')"><span>🏙️</span>Thohoyandou<small>4 restaurants</small></div>
+        <div class="opt" id="area-Plaza" onclick="selectArea('Plaza')"><span>🛍️</span>Plaza<small>2 restaurants</small></div>
+      </div>
+    </div>
+
+    <!-- STEP 2: RESTAURANT -->
+    <div class="card" id="restaurantCard" style="opacity:.4;pointer-events:none">
+      <h2>2. Choose Restaurant 🍽️</h2>
+      <small id="restaurantHint">Select an area first</small>
+      <div class="grid" id="restaurantList"></div>
+    </div>
+
+    <!-- STEP 3: MEAL & DRINK -->
+    <div class="card" id="foodCard" style="opacity:.4;pointer-events:none">
+      <h2>3. Your Meal & Drink 🍔🥤</h2>
+      <small>Write your own preferred meal and drink</small>
+      <label>🍗 Your Preferred Meal</label>
+      <input type="text" id="mealInput" placeholder="e.g. Chicken Burger, Grilled Wings, Ribs...">
+      <label>🥤 Your Preferred Drink</label>
+      <input type="text" id="drinkInput" placeholder="e.g. Coca-Cola, Milkshake, Juice...">
+      <label>📝 Extra Notes (Optional)</label>
+      <textarea id="notesInput" placeholder="e.g. No spicy, extra cheese..."></textarea>
+      <label>👤 Your Name (Optional)</label>
+      <input type="text" id="nameInput" placeholder="Your name">
+      <button class="btn btn-pink" onclick="saveOrder()">Save My Order ✅</button>
+    </div>
+
+    <!-- SAVED ORDER -->
+    <div class="card hidden" id="orderCard">
+      <span class="badge">✅ SAVED ORDER</span>
+      <h2>Your Celebration Order</h2>
+      <div class="order-row"><b>👤 Name:</b><span id="oName">-</span></div>
+      <div class="order-row"><b>📍 Area:</b><span id="oArea">-</span></div>
+      <div class="order-row"><b>🍽️ Restaurant:</b><span id="oRestaurant">-</span></div>
+      <div class="order-row"><b>🍗 Meal:</b><span id="oMeal">-</span></div>
+      <div class="order-row"><b>🥤 Drink:</b><span id="oDrink">-</span></div>
+      <div class="order-row"><b>📝 Notes:</b><span id="oNotes">-</span></div>
+
+      <div class="screenshot-box">
+        📸 <b>Please take a SCREENSHOT of this order</b><br>
+        and send it to <b>Zwovhonala on WhatsApp</b> 💚
+      </div>
+
+      <a href="https://wa.me/?text=Hi%20Zwovhonala!%20Here%20is%20my%20order%20for%20Hulisani's%20Belated%20Birthday%20Celebration" target="_blank" style="text-decoration:none">
+        <button class="btn btn-green">Send to Zwovhonala on WhatsApp 💚</button>
+      </a>
+      <button class="btn btn-outline" onclick="changeOrder()">Change / Edit My Order ✏️</button>
+      <button class="btn btn-dark" onclick="deleteOrder()">Delete My Order 🗑️</button>
+    </div>
+
+    <p style="text-align:center;color:#aaa;font-size:13px;padding:10px">Made with ❤️ for Hulisani's Belated Birthday</p>
+  </div>
+</div>
+
+<script>
+let selectedArea = "";
+let selectedRestaurant = "";
+
+const restaurants = {
+  "Thohoyandou": [
+    {name:"Pedros", emoji:"🍗"},
+    {name:"McDonald's", emoji:"🍔"},
+    {name:"Spur", emoji:"🥩"},
+    {name:"Roco Mamas", emoji:"🍟"}
+  ],
+  "Plaza": [
+    {name:"KFC", emoji:"🍗"},
+    {name:"Galito's", emoji:"🔥"}
+  ]
+};
+
+function checkPassword(){
+  const pass = document.getElementById("passwordInput").value;
+  if(pass === "12345"){
+    document.getElementById("lockScreen").style.display = "none";
+    document.getElementById("mainSite").classList.remove("hidden");
+    loadSaved();
+  } else {
+    document.getElementById("lockError").style.display = "block";
+  }
+}
+document.getElementById("passwordInput").addEventListener("keypress", function(e){
+  if(e.key === "Enter") checkPassword();
+});
+
+function selectArea(area){
+  selectedArea = area;
+  selectedRestaurant = "";
+  document.querySelectorAll(".opt").forEach(el=>el.classList.remove("selected"));
+  document.getElementById("area-"+area).classList.add("selected");
+  // Show restaurants
+  const card = document.getElementById("restaurantCard");
+  card.style.opacity = "1"; card.style.pointerEvents = "auto";
+  document.getElementById("restaurantHint").innerText = "Restaurants in " + area;
+  const list = document.getElementById("restaurantList");
+  list.innerHTML = "";
+  restaurants[area].forEach(r=>{
+    const div = document.createElement("div");
+    div.className = "opt restaurant-opt";
+    div.innerHTML = `<span>${r.emoji}</span>${r.name}`;
+    div.onclick = function(){ selectRestaurant(r.name, div); };
+    list.appendChild(div);
+  });
+}
+
+function selectRestaurant(name, el){
+  selectedRestaurant = name;
+  document.querySelectorAll(".restaurant-opt").forEach(e=>e.classList.remove("selected"));
+  el.classList.add("selected");
+  const card = document.getElementById("foodCard");
+  card.style.opacity = "1"; card.style.pointerEvents = "auto";
+  card.scrollIntoView({behavior:"smooth"});
+}
+
+function saveOrder(){
+  const meal = document.getElementById("mealInput").value.trim();
+  const drink = document.getElementById("drinkInput").value.trim();
+  const notes = document.getElementById("notesInput").value.trim();
+  const name = document.getElementById("nameInput").value.trim();
+  if(!selectedArea){ alert("Please select Area first!"); return; }
+  if(!selectedRestaurant){ alert("Please select Restaurant!"); return; }
+  if(!meal){ alert("Please write your preferred meal!"); return; }
+  if(!drink){ alert("Please write your preferred drink!"); return; }
+
+  const order = {area:selectedArea, restaurant:selectedRestaurant, meal, drink, notes, name};
+  localStorage.setItem("hulisaniOrder", JSON.stringify(order));
+  showOrder(order);
+  alert("Order saved! Take a screenshot and send to Zwovhonala ❤️");
+}
+
+function showOrder(order){
+  document.getElementById("oName").innerText = order.name || "-";
+  document.getElementById("oArea").innerText = order.area;
+  document.getElementById("oRestaurant").innerText = order.restaurant;
+  document.getElementById("oMeal").innerText = order.meal;
+  document.getElementById("oDrink").innerText = order.drink;
+  document.getElementById("oNotes").innerText = order.notes || "-";
+  document.getElementById("orderCard").classList.remove("hidden");
+  document.getElementById("orderCard").scrollIntoView({behavior:"smooth"});
+}
+
+function loadSaved(){
+  const saved = localStorage.getItem("hulisaniOrder");
+  if(saved){
+    const order = JSON.parse(saved);
+    selectedArea = order.area; selectedRestaurant = order.restaurant;
+    document.getElementById("mealInput").value = order.meal;
+    document.getElementById("drinkInput").value = order.drink;
+    document.getElementById("notesInput").value = order.notes || "";
+    document.getElementById("nameInput").value = order.name || "";
+    // Re-show selection UI
+    selectArea(order.area);
+    // Highlight restaurant after render
+    setTimeout(()=>{
+      document.querySelectorAll(".restaurant-opt").forEach(el=>{
+        if(el.innerText.includes(order.restaurant)) el.classList.add("selected");
+      });
+      document.getElementById("foodCard").style.opacity="1";
+      document.getElementById("foodCard").style.pointerEvents="auto";
+    },50);
+    showOrder(order);
+  }
+}
+
+function changeOrder(){
+  document.getElementById("orderCard").classList.add("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+  alert("You can now change your options and Save again!");
+}
+
+function deleteOrder(){
+  if(confirm("Are you sure you want to delete your order?")){
+    localStorage.removeItem("hulisaniOrder");
+    selectedArea=""; selectedRestaurant="";
+    document.getElementById("mealInput").value="";
+    document.getElementById("drinkInput").value="";
+    document.getElementById("notesInput").value="";
+    document.getElementById("nameInput").value="";
+    document.querySelectorAll(".opt").forEach(el=>el.classList.remove("selected"));
+    document.getElementById("orderCard").classList.add("hidden");
+    document.getElementById("restaurantCard").style.opacity=".4";
+    document.getElementById("restaurantCard").style.pointerEvents="none";
+    document.getElementById("foodCard").style.opacity=".4";
+    document.getElementById("foodCard").style.pointerEvents="none";
+    alert("Order deleted! Choose again.");
+  }
+}
+</script>
+</body>
+</html>
